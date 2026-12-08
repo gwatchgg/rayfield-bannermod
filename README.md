@@ -2,6 +2,9 @@
 
 This Rayfield Gen2 build adds optional startup-banner settings to `CreateWindow` and adds multiple (1) things that are useful.
 
+The original documentation can be found in [https://docs.sirius.menu/rayfield-gen2.](https://docs.sirius.menu/rayfield-gen2)
+
+These are the new implementations:
 ```lua
 local Window = Rayfield:CreateWindow({
     name = "My Window",
