@@ -8,10 +8,13 @@ local Window = Rayfield:CreateWindow({
     bannerImage = 1234567890, -- Roblox asset ID, or an image URL
     bannerSize = UDim2.fromOffset(320, 80),
     showBanner = true,
+    preventMultipleExecutions = true,
 })
 ```
 
 - `bannerImage` accepts a Roblox asset ID (`number`) or image URL (`string`). It defaults to Rayfield's banner.
 - `bannerSize` accepts a `UDim2` value and defaults to `UDim2.fromOffset(262, 60)`.
 - `showBanner` controls whether the startup banner appears. It defaults to `true`; set it to `false` to disable it.
-- The **Prevent multiple executions** toggle in Rayfield Settings defaults to `false`. When enabled, another `CreateWindow` call is rejected while a Rayfield window is active.
+- `preventMultipleExecutions` enables the duplicate-execution safeguard and defaults to `true`. Set it to `false` to disable the safeguard in code. An explicit value overrides the saved **Prevent multiple executions** toggle in Rayfield Settings; when omitted, the saved toggle is used.
+- The **Prevent multiple executions** toggle in Rayfield Settings can also enable or disable the safeguard.
+- When enabled, another `CreateWindow` call is rejected while a Rayfield window is active.

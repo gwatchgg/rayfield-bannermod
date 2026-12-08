@@ -95,6 +95,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 				end
 				function l.CreateWindow(n, o: k.WindowProps): k.Window
 					local executionGuard = f.getExecutionGuard()
+					local preventMultipleExecutions = if typeof(o.preventMultipleExecutions) == "boolean" then o.preventMultipleExecutions else executionGuard.enabled
 					local hasActiveWindow = false
 					for window in executionGuard.windows do
 						if window.unloaded then
@@ -103,7 +104,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 							hasActiveWindow = true
 						end
 					end
-					if executionGuard.enabled and (executionGuard.creating or hasActiveWindow) then
+					if preventMultipleExecutions and (executionGuard.creating or hasActiveWindow) then
 						error("Rayfield: multiple simultaneous executions are disabled by Settings.", 0)
 					end
 					local p: k.Window?, q: (() -> ())?
@@ -5360,7 +5361,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 							end
 						end,
 					})
-					L.settings = { toggleKeybind = Enum.KeyCode.K, mouseOverride = true, keepOnScreen = true, welcomeToast = true, haptics = true, showProfile = true, usageAnalytics = true, preventMultipleExecutions = false }
+					L.settings = { toggleKeybind = Enum.KeyCode.K, mouseOverride = true, keepOnScreen = true, welcomeToast = true, haptics = true, showProfile = true, usageAnalytics = true, preventMultipleExecutions = true }
 					L.screenGui = L:Create("ScreenGui", { Name = f.httpService:GenerateGUID(false), IgnoreGuiInset = true, ResetOnSpawn = false, Enabled = true, DisplayOrder = ai.displayOrder.window, ZIndexBehavior = Enum.ZIndexBehavior.Global, Parent = f.guiContainer })
 					L.main = L:Create("Frame", { BackgroundColor3 = Color3.fromRGB(255, 255, 255), Name = L.name, ZIndex = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.fromOffset((L.size.X.Offset - 50), 0), BackgroundTransparency = 1, Visible = false, Parent = L.screenGui })
 					L.drag = ac(ab.Parent.drag).new(L)
@@ -5476,6 +5477,9 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					L.hasShownOnce = false
 					L._collapsedShown = false
 					L:LoadSettings()
+					if typeof(I.preventMultipleExecutions) == "boolean" then
+						L.settings.preventMultipleExecutions = I.preventMultipleExecutions
+					end
 					f.getExecutionGuard().enabled = L.settings.preventMultipleExecutions
 					if L.layout.mode == "sidebar" then
 						e.reflowProfile(L)
@@ -7052,7 +7056,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 				export type Translator = (source: string, localeId: string) -> string?
 				export type Translations = { [string]: { [string]: string } }
 				export type WindowConfiguration = { autoSave: boolean?, autoLoad: boolean?, fileName: string?, customFolder: string? }
-				export type WindowProps = { name: string?, subtitle: string?, theme: Theme?, icon: (string | number)?, showName: string?, showIcon: (string | number)?, showIconOnly: boolean?, sidebarLayout: boolean?, profile: string?, configuration: WindowConfiguration?, fallbackFont: (Font | Enum.Font)?, locale: string?, translations: Translations?, translator: Translator?, heartbeat: string?, bannerImage: (string | number)?, bannerSize: UDim2?, showBanner: boolean? }
+				export type WindowProps = { name: string?, subtitle: string?, theme: Theme?, icon: (string | number)?, showName: string?, showIcon: (string | number)?, showIconOnly: boolean?, sidebarLayout: boolean?, profile: string?, configuration: WindowConfiguration?, fallbackFont: (Font | Enum.Font)?, locale: string?, translations: Translations?, translator: Translator?, heartbeat: string?, bannerImage: (string | number)?, bannerSize: UDim2?, showBanner: boolean?, preventMultipleExecutions: boolean? }
 				export type TabProps = { name: string?, icon: (string | number)? }
 				export type TagProps = { text: string?, title: string?, icon: (string | number)?, color: Color3?, order: number? }
 				export type SectionProps = {
@@ -9262,11 +9266,11 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					local ag = if type(getgenv) == "function" then getgenv() else _G
 					local ah = ag.RAYFIELD_PREVENT_MULTIPLE_EXECUTIONS_STATE
 					if type(ah) ~= "table" then
-						ah = { enabled = false, creating = false, windows = setmetatable({}, { __mode = "k" }) }
+						ah = { enabled = true, creating = false, windows = setmetatable({}, { __mode = "k" }) }
 						ag.RAYFIELD_PREVENT_MULTIPLE_EXECUTIONS_STATE = ah
 					end
 					if type(ah.enabled) ~= "boolean" then
-						ah.enabled = false
+						ah.enabled = true
 					end
 					if type(ah.creating) ~= "boolean" then
 						ah.creating = false
