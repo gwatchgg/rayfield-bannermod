@@ -18,3 +18,4 @@ local Window = Rayfield:CreateWindow({
 - `preventMultipleExecutions` enables the duplicate-execution safeguard and defaults to `true`. Set it to `false` to disable the safeguard in code. An explicit value overrides the saved **Prevent multiple executions** toggle in Rayfield Settings; when omitted, the saved toggle is used.
 - The **Prevent multiple executions** toggle in Rayfield Settings can also enable or disable the safeguard.
 - When enabled, another `CreateWindow` call is rejected while a Rayfield window is active.
+- Rayfield Settings includes an **Unload Rayfield** button to close and unload the window.

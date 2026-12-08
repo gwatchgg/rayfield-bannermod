@@ -6207,6 +6207,13 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 							f.tweenService:Create(J.drag.drag, TweenInfo.new(0.5, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0.5, J.size.Y.Offset / 2 + 15) }):Play()
 						end,
 					})
+					J.rfSettings:CreateButton({
+						name = "Unload Rayfield",
+						description = "Closes and unloads this Rayfield window.",
+						callback = function()
+							J:Unload()
+						end,
+					})
 					if next(J.configuration) ~= nil then
 						J.rfSettings:CreateSection({ name = "Configurations" })
 						local L, M, N = J:ListConfigs()[1]
