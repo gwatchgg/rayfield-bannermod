@@ -1,2 +1,16 @@
 # rayfield-bannermod
-jst allows modifications of the initial banner, nothing more
+
+This Rayfield Gen2 build adds optional startup-banner settings to `CreateWindow`.
+
+```lua
+local Window = Rayfield:CreateWindow({
+    name = "My Window",
+    bannerImage = 1234567890, -- Roblox asset ID, or an image URL
+    bannerSize = UDim2.fromOffset(320, 80),
+    showBanner = true,
+})
+```
+
+- `bannerImage` accepts a Roblox asset ID (`number`) or image URL (`string`). It defaults to Rayfield's banner.
+- `bannerSize` accepts a `UDim2` value and defaults to `UDim2.fromOffset(262, 60)`.
+- `showBanner` controls whether the startup banner appears. It defaults to `true`; set it to `false` to disable it.
