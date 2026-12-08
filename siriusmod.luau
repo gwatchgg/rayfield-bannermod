@@ -6208,8 +6208,8 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 						end,
 					})
 					J.rfSettings:CreateButton({
-						name = "Unload Rayfield",
-						description = "Closes and unloads this Rayfield window.",
+						name = "Unload",
+						description = "Closes and unloads.",
 						callback = function()
 							J:Unload()
 						end,
