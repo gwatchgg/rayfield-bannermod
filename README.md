@@ -1,6 +1,6 @@
 # rayfield-bannermod
 
-This Rayfield Gen2 build adds optional startup-banner settings to `CreateWindow`.
+This Rayfield Gen2 build adds optional startup-banner settings to `CreateWindow` and adds multiple (1) things that are useful.
 
 ```lua
 local Window = Rayfield:CreateWindow({
