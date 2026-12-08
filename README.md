@@ -14,3 +14,4 @@ local Window = Rayfield:CreateWindow({
 - `bannerImage` accepts a Roblox asset ID (`number`) or image URL (`string`). It defaults to Rayfield's banner.
 - `bannerSize` accepts a `UDim2` value and defaults to `UDim2.fromOffset(262, 60)`.
 - `showBanner` controls whether the startup banner appears. It defaults to `true`; set it to `false` to disable it.
+- The **Prevent multiple executions** toggle in Rayfield Settings defaults to `false`. When enabled, another `CreateWindow` call is rejected while a Rayfield window is active.

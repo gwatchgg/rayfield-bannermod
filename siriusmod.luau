@@ -94,6 +94,18 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					return n
 				end
 				function l.CreateWindow(n, o: k.WindowProps): k.Window
+					local executionGuard = f.getExecutionGuard()
+					local hasActiveWindow = false
+					for window in executionGuard.windows do
+						if window.unloaded then
+							executionGuard.windows[window] = nil
+						else
+							hasActiveWindow = true
+						end
+					end
+					if executionGuard.enabled and (executionGuard.creating or hasActiveWindow) then
+						error("Rayfield: multiple simultaneous executions are disabled by Settings.", 0)
+					end
 					local p: k.Window?, q: (() -> ())?
 					if f.secureMode then
 						g.preload(function(r)
@@ -113,16 +125,22 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 							end
 						end)
 					end
-					local r, s, t = m(o), pcall(function()
+					executionGuard.creating = true
+					local r: ScreenGui?
+					local s, t = pcall(function()
+						r = m(o)
 						return (d(c.components.window) :: WindowModule).new(o)
 					end)
 					if not s then
 						if r then
 							r:Destroy()
 						end
+						executionGuard.creating = false
 						error(t, 0)
 					end
 					local u = t :: k.Window
+					executionGuard.creating = false
+					executionGuard.windows[u] = true
 					p = u
 					local v = if typeof(o) == "table" then o.heartbeat or (o :: any).Heartbeat else nil
 					if v ~= nil then
@@ -5342,7 +5360,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 							end
 						end,
 					})
-					L.settings = { toggleKeybind = Enum.KeyCode.K, mouseOverride = true, keepOnScreen = true, welcomeToast = true, haptics = true, showProfile = true, usageAnalytics = true }
+					L.settings = { toggleKeybind = Enum.KeyCode.K, mouseOverride = true, keepOnScreen = true, welcomeToast = true, haptics = true, showProfile = true, usageAnalytics = true, preventMultipleExecutions = false }
 					L.screenGui = L:Create("ScreenGui", { Name = f.httpService:GenerateGUID(false), IgnoreGuiInset = true, ResetOnSpawn = false, Enabled = true, DisplayOrder = ai.displayOrder.window, ZIndexBehavior = Enum.ZIndexBehavior.Global, Parent = f.guiContainer })
 					L.main = L:Create("Frame", { BackgroundColor3 = Color3.fromRGB(255, 255, 255), Name = L.name, ZIndex = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.fromOffset((L.size.X.Offset - 50), 0), BackgroundTransparency = 1, Visible = false, Parent = L.screenGui })
 					L.drag = ac(ab.Parent.drag).new(L)
@@ -5458,6 +5476,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					L.hasShownOnce = false
 					L._collapsedShown = false
 					L:LoadSettings()
+					f.getExecutionGuard().enabled = L.settings.preventMultipleExecutions
 					if L.layout.mode == "sidebar" then
 						e.reflowProfile(L)
 						e.setSubtitle(L, L.profileText)
@@ -6092,6 +6111,16 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 				end
 				function h._buildSettingsUI(J)
 					J.rfSettings:CreateSection({ name = "General" })
+					J.rfSettings:CreateToggle({
+						name = "Prevent multiple executions",
+						description = [[Stops another Rayfield window from being created while this one is active.]],
+						value = J.settings.preventMultipleExecutions,
+						callback = function(K)
+							J.settings.preventMultipleExecutions = K
+							f.getExecutionGuard().enabled = K
+							J:SaveSettings()
+						end,
+					})
 					J.rfSettings:CreateKeybind({
 						name = "Toggle Keybind",
 						icon = ai.icons.search,
@@ -9095,8 +9124,8 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 			local ad
 			return (function(...)
 				local ae, af, ag, ah, ai, aj = ac(ab.Parent.variables), ac(ab.Parent.filesystem), ac(ab.Parent.persistencePaths), ac(ab.Parent.persistenceWrite), ac(ab.Parent.enums), {}
-				type SettingsWindow = { settings: { toggleKeybind: EnumItem, mouseOverride: boolean, keepOnScreen: boolean, welcomeToast: boolean, haptics: boolean, showProfile: boolean, usageAnalytics: boolean } }
-				type DecodedSettings = { toggleKeybind: { [number]: unknown }?, mouseOverride: unknown?, keepOnScreen: unknown?, welcomeToast: unknown?, haptics: unknown?, showProfile: unknown?, usageAnalytics: unknown? }
+				type SettingsWindow = { settings: { toggleKeybind: EnumItem, mouseOverride: boolean, keepOnScreen: boolean, welcomeToast: boolean, haptics: boolean, showProfile: boolean, usageAnalytics: boolean, preventMultipleExecutions: boolean } }
+				type DecodedSettings = { toggleKeybind: { [number]: unknown }?, mouseOverride: unknown?, keepOnScreen: unknown?, welcomeToast: unknown?, haptics: unknown?, showProfile: unknown?, usageAnalytics: unknown?, preventMultipleExecutions: unknown? }
 				function aj.getSettingsPath(): (string, string)
 					return ag.getSettingsPath()
 				end
@@ -9105,7 +9134,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					local b: { [string]: unknown } = { toggleKeybind = {
 						tostring(ak.settings.toggleKeybind.EnumType),
 						ak.settings.toggleKeybind.Value,
-					} :: { unknown }, mouseOverride = ak.settings.mouseOverride, keepOnScreen = ak.settings.keepOnScreen, welcomeToast = ak.settings.welcomeToast, haptics = ak.settings.haptics, showProfile = ak.settings.showProfile, usageAnalytics = ak.settings.usageAnalytics }
+					} :: { unknown }, mouseOverride = ak.settings.mouseOverride, keepOnScreen = ak.settings.keepOnScreen, welcomeToast = ak.settings.welcomeToast, haptics = ak.settings.haptics, showProfile = ak.settings.showProfile, usageAnalytics = ak.settings.usageAnalytics, preventMultipleExecutions = ak.settings.preventMultipleExecutions }
 					local c, d = pcall(ae.httpService.JSONEncode, ae.httpService, b)
 					if not c then
 						return false
@@ -9177,6 +9206,9 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					if type(c.usageAnalytics) == "boolean" then
 						al.settings.usageAnalytics = c.usageAnalytics
 					end
+					if type(c.preventMultipleExecutions) == "boolean" then
+						al.settings.preventMultipleExecutions = c.preventMultipleExecutions
+					end
 					return true
 				end
 				return aj
@@ -9208,6 +9240,7 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 			local ad
 			return (function(...)
 				local ae = ac(ab.Parent.services)
+				export type ExecutionGuard = { enabled: boolean, creating: boolean, windows: { [any]: boolean } }
 				export type RuntimeState = {
 					secureMode: boolean,
 					coreGui: CoreGui,
@@ -9222,8 +9255,27 @@ local aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, b, c, d, e, f, g, h, i
 					replicatedStorage: ReplicatedStorage,
 					localizationService: LocalizationService,
 					guiContainer: Instance,
+					getExecutionGuard: () -> ExecutionGuard,
 				}
 				local af = {} :: RuntimeState
+				function af.getExecutionGuard(): ExecutionGuard
+					local ag = if type(getgenv) == "function" then getgenv() else _G
+					local ah = ag.RAYFIELD_PREVENT_MULTIPLE_EXECUTIONS_STATE
+					if type(ah) ~= "table" then
+						ah = { enabled = false, creating = false, windows = setmetatable({}, { __mode = "k" }) }
+						ag.RAYFIELD_PREVENT_MULTIPLE_EXECUTIONS_STATE = ah
+					end
+					if type(ah.enabled) ~= "boolean" then
+						ah.enabled = false
+					end
+					if type(ah.creating) ~= "boolean" then
+						ah.creating = false
+					end
+					if type(ah.windows) ~= "table" then
+						ah.windows = setmetatable({}, { __mode = "k" })
+					end
+					return ah :: ExecutionGuard
+				end
 				af.secureMode = (function()
 					if typeof(getgenv) ~= "function" then
 						return false
